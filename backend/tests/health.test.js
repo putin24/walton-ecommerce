@@ -8,7 +8,7 @@ test('GET /api/v1/health returns API health information', async () => {
 
     assert.equal(response.status, 200);
     assert.equal(response.body.success, true);
-    assert.equal(response.body.message, 'NayNur API is healthy');
+    assert.equal(response.body.message, 'Walton API is healthy');
     assert.equal(typeof response.body.data.timestamp, 'string');
 });
 

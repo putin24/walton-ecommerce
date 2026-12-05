@@ -1,4 +1,4 @@
-import { Router } from 'express';
+﻿import { Router } from 'express';
 import multer from 'multer';
 import { v2 as cloudinary } from 'cloudinary';
 import { protect, authorize } from '../middleware/auth.js';
@@ -13,10 +13,11 @@ router.post('/', protect, authorize('admin', 'superAdmin'), upload.array('images
         }
         cloudinary.config({ cloud_name: process.env.CLOUDINARY_CLOUD_NAME, api_key: process.env.CLOUDINARY_API_KEY, api_secret: process.env.CLOUDINARY_API_SECRET, secure: true });
         const uploads = await Promise.all(req.files.map(file => new Promise((resolve, reject) => {
-            cloudinary.uploader.upload_stream({ folder: 'naynur/products', resource_type: 'image' }, (error, result) => error ? reject(error) : resolve({ url: result.secure_url, publicId: result.public_id })).end(file.buffer);
+            cloudinary.uploader.upload_stream({ folder: 'walton/products', resource_type: 'image' }, (error, result) => error ? reject(error) : resolve({ url: result.secure_url, publicId: result.public_id })).end(file.buffer);
         })));
         res.status(201).json({ success: true, data: uploads });
     } catch (error) { next(error); }
 });
 
 export default router;
+

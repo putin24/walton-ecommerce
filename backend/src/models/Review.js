@@ -6,7 +6,7 @@ const schema = new mongoose.Schema({
     rating: { type: Number, required: true, min: 1, max: 5 },
     title: { type: String, maxlength: 120 },
     comment: { type: String, required: true, maxlength: 2000 },
-    status: { type: String, enum: ['pending', 'approved', 'rejected'], default: 'approved' },
+    status: { type: String, enum: ['pending', 'approved', 'rejected'], default: 'pending' },
 }, { timestamps: true });
 
 schema.index({ product: 1, user: 1 }, { unique: true });

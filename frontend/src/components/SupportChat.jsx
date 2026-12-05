@@ -1,0 +1,14 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, Headset, MessageCircle, X } from 'lucide-react';
+
+export default function SupportChat() {
+    const [open, setOpen] = useState(false);
+    return <div className="fixed bottom-5 right-5 z-50 sm:bottom-7 sm:right-7">
+        {open && <section role="dialog" aria-modal="false" aria-labelledby="support-title" className="mb-3 w-[min(360px,calc(100vw-2.5rem))] overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl">
+            <div className="flex items-center justify-between bg-slate-950 px-5 py-4 text-white"><div className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-full bg-[#f58220]"><Headset size={20} /></span><div><h2 id="support-title" className="font-black">Walton help desk</h2><p className="text-xs text-slate-300">How can we help you today?</p></div></div><button onClick={() => setOpen(false)} aria-label="Close support" className="rounded-full p-2 hover:bg-white/10"><X size={18} /></button></div>
+            <div className="space-y-3 p-4"><Link onClick={() => setOpen(false)} to="/products" className="flex items-center justify-between rounded-2xl border p-4 transition hover:border-orange-300 hover:bg-orange-50"><span><b className="block text-sm">Help me choose a product</b><small className="text-slate-500">Browse appliances and electronics</small></span><ArrowRight size={18} className="text-[#f58220]" /></Link><Link onClick={() => setOpen(false)} to="/orders" className="flex items-center justify-between rounded-2xl border p-4 transition hover:border-orange-300 hover:bg-orange-50"><span><b className="block text-sm">Track an order</b><small className="text-slate-500">See delivery status and order details</small></span><ArrowRight size={18} className="text-[#f58220]" /></Link><Link onClick={() => setOpen(false)} to="/profile" className="flex items-center justify-between rounded-2xl border p-4 transition hover:border-orange-300 hover:bg-orange-50"><span><b className="block text-sm">Account and delivery address</b><small className="text-slate-500">Update your customer details</small></span><ArrowRight size={18} className="text-[#f58220]" /></Link><p className="px-1 text-xs leading-5 text-slate-400">Live agent messaging will be connected after the support service is configured.</p></div>
+        </section>}
+        <button onClick={() => setOpen(value => !value)} aria-label={open ? 'Close help and support' : 'Open help and support'} className="ml-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#f58220] text-white shadow-xl transition hover:scale-105 hover:bg-[#e87310] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c8102e]">{open ? <X size={23} /> : <MessageCircle size={23} fill="currentColor" strokeWidth={1.8} />}</button>
+    </div>;
+}

@@ -6,6 +6,7 @@ const schema = new mongoose.Schema({
     description: String,
     image: { url: String, publicId: String },
     parent: { type: mongoose.Schema.Types.ObjectId, ref: 'Category', default: null },
+    sortOrder: { type: Number, default: 0 },
     isPublished: { type: Boolean, default: true },
 }, { timestamps: true });
 

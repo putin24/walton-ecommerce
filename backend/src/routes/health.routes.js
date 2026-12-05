@@ -1,4 +1,4 @@
-import { Router } from 'express';
+﻿import { Router } from 'express';
 import mongoose from 'mongoose';
 
 export const healthRoutes = Router();
@@ -6,7 +6,7 @@ export const healthRoutes = Router();
 healthRoutes.get('/', (req, res) => {
     res.json({
         success: true,
-        message: 'NayNur API is healthy',
+        message: 'Walton API is healthy',
         data: {
             environment: process.env.NODE_ENV || 'development',
             database: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected',
@@ -14,3 +14,4 @@ healthRoutes.get('/', (req, res) => {
         },
     });
 });
+

@@ -13,7 +13,20 @@ export const protect = asyncHandler(async (req, res, next) => {
     catch { throw new ApiError(401, 'Your session is invalid or has expired'); }
 
     const user = await User.findById(payload.sub);
-    if (!user) throw new ApiError(401, 'User no longer exists');
+    if (!user || user.status === 'blocked') throw new ApiError(401, 'User no longer exists or is inactive');
+    req.user = user;
+    next();
+});
+
+export const optionalAuth = asyncHandler(async (req, res, next) => {
+    const authorization = req.headers.authorization;
+    const token = req.cookies?.accessToken || (authorization?.startsWith('Bearer ') ? authorization.slice(7) : null);
+    if (!token) return next();
+    let payload;
+    try { payload = jwt.verify(token, process.env.JWT_SECRET); }
+    catch { throw new ApiError(401, 'Your session is invalid or has expired'); }
+    const user = await User.findById(payload.sub);
+    if (!user || user.status === 'blocked') throw new ApiError(401, 'User no longer exists or is inactive');
     req.user = user;
     next();
 });

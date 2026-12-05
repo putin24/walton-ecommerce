@@ -6,6 +6,8 @@ const router = Router();
 router.use(protect, authorize('admin', 'superAdmin'));
 router.get('/analytics', admin.analytics);
 router.get('/users', admin.listUsers);
+router.patch('/users/:id/status', admin.updateCustomerStatus);
+router.get('/products', admin.listProducts);
 router.post('/products', admin.createProduct);
 router.put('/products/:id', admin.updateProduct);
 router.delete('/products/:id', admin.deleteProduct);
@@ -21,5 +23,7 @@ router.put('/coupons/:id', admin.upsertCoupon);
 router.delete('/coupons/:id', admin.deleteCoupon);
 router.get('/reviews', admin.listReviews);
 router.patch('/reviews/:id', admin.updateReview);
+router.get('/inventory/movements', admin.listInventoryMovements);
+router.get('/audit-logs', admin.listAdminLogs);
 
 export default router;

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 900" role="img" aria-labelledby="title desc">
+  <title id="title">Walton product image</title>
+  <desc id="desc">Product image placeholder for the Walton store</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#eef0ef"/></linearGradient>
+    <linearGradient id="screen" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#26364b"/><stop offset="1" stop-color="#101827"/></linearGradient>
+  </defs>
+  <rect width="900" height="900" fill="url(#bg)"/>
+  <circle cx="720" cy="160" r="150" fill="#f58220" opacity=".08"/>
+  <circle cx="170" cy="730" r="210" fill="#c8102e" opacity=".045"/>
+  <g transform="translate(205 232)">
+    <rect x="8" y="8" width="474" height="325" rx="28" fill="#d5d9dd"/>
+    <rect x="25" y="25" width="440" height="286" rx="18" fill="url(#screen)"/>
+    <path d="M60 250 175 130l86 84 70-65 104 112H60Z" fill="#f58220" opacity=".8"/>
+    <circle cx="345" cy="92" r="29" fill="#fff" opacity=".8"/>
+    <rect x="205" y="342" width="80" height="20" rx="9" fill="#aeb4ba"/>
+    <path d="M160 368h170l44 26H116l44-26Z" fill="#c2c7cb"/>
+  </g>
+  <text x="450" y="700" text-anchor="middle" fill="#c8102e" font-family="Arial,sans-serif" font-size="42" font-weight="800" letter-spacing="5">WALTON</text>
+  <text x="450" y="752" text-anchor="middle" fill="#64748b" font-family="Arial,sans-serif" font-size="22">Product image coming soon</text>
+</svg>

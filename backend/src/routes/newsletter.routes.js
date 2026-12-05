@@ -1,4 +1,4 @@
-import { Router } from 'express';
+﻿import { Router } from 'express';
 import { z } from 'zod';
 import Newsletter from '../models/Newsletter.js';
 
@@ -15,10 +15,11 @@ router.post('/subscribe', async (req, res) => {
             { $setOnInsert: { email: result.data.email, source: 'website' } },
             { upsert: true, new: true },
         );
-        return res.status(201).json({ success: true, message: 'You have joined the NayNur newsletter' });
+        return res.status(201).json({ success: true, message: 'You have joined the Walton newsletter' });
     } catch (error) {
         return res.status(500).json({ success: false, message: 'Could not subscribe right now' });
     }
 });
 
 export default router;
+

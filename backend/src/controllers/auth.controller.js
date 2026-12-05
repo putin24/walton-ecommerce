@@ -6,7 +6,7 @@ import { ApiError } from '../utils/apiError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { signAccessToken, signRefreshToken, hashToken } from '../utils/tokens.js';
 
-const registerSchema = z.object({ body: z.object({ name: z.string().trim().min(2).max(100), email: z.string().email().toLowerCase(), password: z.string().min(8).max(72), phone: z.string().regex(/^\+?(88)?01[3-9]\d{8}$/).optional() }) });
+const registerSchema = z.object({ body: z.object({ name: z.string().trim().min(2).max(100), email: z.string().email().toLowerCase(), password: z.string().min(8).max(72), phone: z.union([z.literal(''), z.string().regex(/^\+?(88)?01[3-9]\d{8}$/)]).optional() }) });
 const loginSchema = z.object({ body: z.object({ email: z.string().email(), password: z.string().min(1) }) });
 
 export { registerSchema, loginSchema };
@@ -32,7 +32,7 @@ export const register = asyncHandler(async (req, res) => {
 export const login = asyncHandler(async (req, res) => {
     const { email, password } = req.validated.body;
     const user = await User.findOne({ email }).select('+password +refreshTokenHash');
-    if (!user || !(await user.comparePassword(password))) throw new ApiError(401, 'Invalid email or password');
+    if (!user || user.status === 'blocked' || !(await user.comparePassword(password))) throw new ApiError(401, 'Invalid email or password');
     const accessToken = signAccessToken(user);
     const refreshToken = signRefreshToken(user);
     user.refreshTokenHash = hashToken(refreshToken);
@@ -42,7 +42,14 @@ export const login = asyncHandler(async (req, res) => {
 });
 
 export const logout = asyncHandler(async (req, res) => {
-    if (req.user) { req.user.refreshTokenHash = undefined; await req.user.save({ validateBeforeSave: false }); }
+    const token = req.cookies?.refreshToken;
+    if (token) {
+        try {
+            const payload = jwt.verify(token, process.env.JWT_REFRESH_SECRET);
+            const user = await User.findById(payload.sub).select('+refreshTokenHash');
+            if (user?.refreshTokenHash === hashToken(token)) { user.refreshTokenHash = undefined; await user.save({ validateBeforeSave: false }); }
+        } catch { /* Expired sessions can still clear their browser cookies. */ }
+    }
     res.clearCookie('accessToken'); res.clearCookie('refreshToken', { path: '/api/v1/auth' });
     res.json({ success: true, message: 'Logged out successfully' });
 });
@@ -53,7 +60,7 @@ export const refresh = asyncHandler(async (req, res) => {
     let payload;
     try { payload = jwt.verify(token, process.env.JWT_REFRESH_SECRET); } catch { throw new ApiError(401, 'Refresh token invalid'); }
     const user = await User.findById(payload.sub).select('+refreshTokenHash');
-    if (!user || user.refreshTokenHash !== hashToken(token)) throw new ApiError(401, 'Refresh token invalid');
+    if (!user || user.status === 'blocked' || user.refreshTokenHash !== hashToken(token)) throw new ApiError(401, 'Refresh token invalid');
     const accessToken = signAccessToken(user);
     const refreshToken = signRefreshToken(user);
     user.refreshTokenHash = hashToken(refreshToken); await user.save({ validateBeforeSave: false });
@@ -62,5 +69,6 @@ export const refresh = asyncHandler(async (req, res) => {
 });
 
 export const me = asyncHandler(async (req, res) => {
-    res.json({ success: true, data: { user: req.user } });
+    const { _id, name, email, phone, role, addresses, wishlist } = req.user;
+    res.json({ success: true, data: { user: { id: _id, name, email, phone, role, addresses, wishlist } } });
 });

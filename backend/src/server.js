@@ -1,4 +1,4 @@
-import http from 'node:http';
+﻿import http from 'node:http';
 import { app } from './app.js';
 import { env, validateEnv } from './config/env.js';
 import { connectDatabase, disconnectDatabase } from './config/database.js';
@@ -10,7 +10,7 @@ const server = http.createServer(app);
 async function start() {
     await connectDatabase(env.mongoUri);
     server.listen(env.port, () => {
-        console.log(`NayNur API listening on http://localhost:${env.port}`);
+        console.log(`Walton API listening on http://localhost:${env.port}`);
     });
 }
 
@@ -29,3 +29,4 @@ start().catch((error) => {
     console.error('Failed to start server:', error.message);
     process.exit(1);
 });
+
