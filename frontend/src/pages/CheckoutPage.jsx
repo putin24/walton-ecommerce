@@ -1,0 +1,20 @@
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useShop } from '../context/ShopContext.jsx';
+import { api } from '../services/api.js';
+
+export default function CheckoutPage() {
+    const { cart, user } = useShop();
+    const [paymentMethod, setPaymentMethod] = useState('cod');
+    const [couponCode, setCouponCode] = useState('');
+    const [discount, setDiscount] = useState(0);
+    const [error, setError] = useState('');
+    const [busy, setBusy] = useState(false);
+    const navigate = useNavigate();
+    const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+    const shippingFee = 130;
+    const applyCoupon = async () => { try { const res = await api.post('/coupons/apply', { code: couponCode, subtotal }); setDiscount(res.data.data.discount); setError(''); } catch (err) { setError(err.message); setDiscount(0); } };
+    const submit = async event => { event.preventDefault(); setBusy(true); setError(''); const form = new FormData(event.currentTarget); try { const shippingAddress = { name: form.get('name'), phone: form.get('phone'), district: form.get('district'), area: form.get('area'), address: form.get('address') }; const res = await api.post('/orders', { items: cart, shippingAddress, paymentMethod, couponCode }); localStorage.removeItem('naynur-cart'); navigate(`/orders/${res.data.data._id}`); } catch (err) { setError(err.message); } finally { setBusy(false); } };
+    if (!cart.length) return <main className="p-20 text-center">Your cart is empty.</main>;
+    return <main className="mx-auto grid max-w-7xl gap-8 px-4 py-10 lg:grid-cols-[1fr_380px] lg:px-6"><form onSubmit={submit} className="rounded-3xl bg-white p-6"><h1 className="text-3xl font-black">Checkout</h1>{error && <p className="mt-4 rounded-xl bg-rose-50 p-3 text-rose-700">{error}</p>}<div className="mt-6 grid gap-4 sm:grid-cols-2"><input name="name" required defaultValue={user?.name || ''} placeholder="Full name" className="h-12 rounded-xl border px-4" /><input name="phone" required placeholder="01XXXXXXXXX" className="h-12 rounded-xl border px-4" /><input name="district" required placeholder="District" className="h-12 rounded-xl border px-4" /><input name="area" required placeholder="Area" className="h-12 rounded-xl border px-4 sm:col-span-2" /><textarea name="address" required placeholder="Delivery address" className="min-h-28 rounded-xl border px-4 py-3 sm:col-span-2" /></div><h2 className="mt-7 font-black">Payment</h2><div className="mt-3 grid gap-3 sm:grid-cols-2"><label className="rounded-xl border p-4"><input type="radio" name="payment" checked={paymentMethod === 'cod'} onChange={() => setPaymentMethod('cod')} /> Cash on Delivery</label><label className="rounded-xl border p-4"><input type="radio" name="payment" checked={paymentMethod === 'sslcommerz'} onChange={() => setPaymentMethod('sslcommerz')} /> SSLCommerz / bKash / Nagad</label></div><button disabled={busy} className="mt-7 w-full rounded-full bg-slate-950 py-4 font-bold text-white">{busy ? 'Placing order…' : 'Place order'}</button></form><aside className="h-fit rounded-3xl bg-white p-6"><h2 className="text-xl font-black">Summary</h2><div className="mt-5 flex gap-2"><input value={couponCode} onChange={e => setCouponCode(e.target.value)} placeholder="Coupon code" className="h-11 min-w-0 flex-1 rounded-xl border px-3" /><button type="button" onClick={applyCoupon} className="rounded-xl bg-slate-100 px-4 font-bold">Apply</button></div><div className="mt-5 space-y-3"><div className="flex justify-between"><span>Subtotal</span><b>৳{subtotal}</b></div><div className="flex justify-between"><span>Discount</span><b>−৳{discount}</b></div><div className="flex justify-between"><span>Delivery</span><b>৳{shippingFee}</b></div><div className="mt-4 flex justify-between border-t pt-4 text-lg"><b>Total</b><b>৳{subtotal - discount + shippingFee}</b></div></div></aside></main>;
+}
